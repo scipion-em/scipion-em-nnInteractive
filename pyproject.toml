@@ -9,7 +9,7 @@ description = "Scipion plugin for nninteractive"
 authors = [
     {name = "you", email = "you@yourinstitution.email"}
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.8"
 readme = "README.rst"
 license = {text = "GNU General Public License v3 (GPLv3)"}
 classifiers = [
