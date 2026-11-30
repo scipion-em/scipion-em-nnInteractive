@@ -26,6 +26,7 @@
 # **************************************************************************
 
 NNINTERACTIVE = 'nnInteractive'
+NAPARI = 'napari'
 NNINTERACTIVE_HOME = "NNINTERACTIVE_HOME"
 
 # Supported versions

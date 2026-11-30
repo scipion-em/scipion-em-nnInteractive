@@ -24,10 +24,7 @@
 # *  e-mail address 'scipion@cnb.csic.es'
 # *
 # **************************************************************************
-"""
-Describe your python module here:
-This module will provide the traditional Hello world example
-"""
+
 from enum import Enum
 
 from pyworkflow.constants import BETA
@@ -35,20 +32,21 @@ import pyworkflow.protocol.params as params
 from pyworkflow.utils import Message
 from pyworkflow.object import Integer
 from pwem.protocols import EMProtocol
+from tomo.objects import SetOfTomoMasks
 
+class Napari_nnInteractive_output(Enum):
+    masks=SetOfTomoMasks
 
-class outputs(Enum):
-    count = Integer
-
-
-class NnInteractiveHelloWorld(EMProtocol):
+class ProtNapari_nnInteractive(EMProtocol):
     """
-    This protocol will print hello world in the console
-    IMPORTANT: Classes names should be unique, better prefix them
+    Plugin for manual 3D segmentation
     """
-    _label = 'Hello world'
+    _label = 'Manual 3D segmentation'
+    _possibleOutputs = Napari_nnInteractive_output
     _devStatus = BETA
-    _possibleOutputs = outputs
+    _program = 'napari-nninteractive'
+    _plugin = 'napari-mrc-filereader'
+
 
     # -------------------------- DEFINE param functions ----------------------
     def _defineParams(self, form):

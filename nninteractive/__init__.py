@@ -82,11 +82,17 @@ class Plugin(pwem.Plugin):
         # Activate new environment
         installationCmd += f'conda activate {NNINTERACTIVE_ENV_NAME} &&'
 
+        # Install Napari
+        installationCmd += f'pip install {NAPARI}[all] &&'
+
+        # Install napari-mrcfile-reader
+        installationCmd += f'pip install {NAPARI}-mrcfile-reader && '
+
         # Install pytorch (local inference + server,needs an NVIDIA GPU)
         installationCmd += f'pip3 install torch torchvision --index-url {DEFAULT_TORCH_INDEX} &&'
 
-        # Install nninteractive
-        installationCmd += f'pip install {NNINTERACTIVE} &&'
+        # Add the [local] extra (pulls the full nnInteractive backend + nnU-Net):
+        installationCmd += f'pip install "{NAPARI}-nninteractive[local]" &&'
 
         # Flag installation finished
         installationCmd += f'touch {NNINTERACTIVE_INSTALLED}'
