@@ -70,6 +70,7 @@ class Plugin(pwem.Plugin):
             neededProgs.append('conda')
         return neededProgs
 
+
     @classmethod
     def defineBinaries(cls, env):
         NNINTERACTIVE_INSTALLED = f'{NNINTERACTIVE}_{NNINTERACTIVE_DEFAULT_VERSION}_installed'
