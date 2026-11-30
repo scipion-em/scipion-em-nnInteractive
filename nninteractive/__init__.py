@@ -86,7 +86,7 @@ class Plugin(pwem.Plugin):
         installationCmd += f'pip install {NAPARI}[all] &&'
 
         # Install napari-mrcfile-reader
-        installationCmd += f'pip install {NAPARI}-mrcfile-reader && '
+        installationCmd += f'pip install napari-mrcfile-reader && '
 
         # Install pytorch (local inference + server,needs an NVIDIA GPU)
         installationCmd += f'pip3 install torch torchvision --index-url {DEFAULT_TORCH_INDEX} &&'
