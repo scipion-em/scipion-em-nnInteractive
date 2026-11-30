@@ -39,7 +39,7 @@ class Napari_nnInteractive_output(Enum):
 
 class ProtNapari_nnInteractive(EMProtocol):
     """
-    Plugin for manual 3D segmentation
+    Napari plugin for nnInteractive for manual 3D segmentation
     """
     _label = 'Manual 3D segmentation'
     _possibleOutputs = Napari_nnInteractive_output
@@ -50,40 +50,19 @@ class ProtNapari_nnInteractive(EMProtocol):
 
     # -------------------------- DEFINE param functions ----------------------
     def _defineParams(self, form):
-        """ Define the input parameters that will be used.
-        Params:
-            form: this is the form to be populated with sections and params.
-        """
-        # You need a params to belong to a section:
-        form.addSection(label=Message.LABEL_INPUT)
-        form.addParam('message', params.StringParam,
-                      default='Hello world!',
-                      label='Message', important=True,
-                      help='What will be printed in the console.')
 
-        form.addParam('times', params.IntParam,
-                      validators=[params.Positive],
-                      default=10,
-                      label='Times', important=True,
-                      help='Times the message will be printed.')
+        form.addParam('inputTomograms', PointerParam, label="Input Tomograms", important=True,
+                      pointerClass='SetOfTomograms',
+                      help='Select the Tomogram to be used during segmentation.')
 
-        form.addParam('previousCount', params.IntParam,
-                      default=0,
-                      allowsNull=True,
-                      label='Previous count',
-                      help='Previous count of printed messages',
-                      allowsPointers=True)
-
-    # --------------------------- STEPS functions ------------------------------
+    # --------------------------- INSERT step functions ------------------------------
     def _insertAllSteps(self):
         # Insert processing steps
-        self._insertFunctionStep(self.greetingsStep, needsGPU=False)
-        self._insertFunctionStep(self.createOutputStep, needsGPU=False)
+        self._insertFunctionStep(self.launchSegmentationStep, needsGPU=True, interactive=True)
 
-    def greetingsStep(self):
-        # say what the parameter says!!
-        for time in range(0, self.times.get()):
-            print(self.message)
+    # --------------------------- STEPS functions -----------------------------
+    def launchSegmentationStep(self):
+        inTomos = self.inputTomograms.get()
 
     def createOutputStep(self):
         # register how many times the message has been printed
@@ -92,6 +71,8 @@ class ProtNapari_nnInteractive(EMProtocol):
 
         self._defineOutputs(**{outputs.count.name: timesPrinted})
         self._defineSourceRelation(self.message, timesPrinted)
+
+
 
     # --------------------------- INFO functions -----------------------------------
     def _validate(self):
