@@ -29,7 +29,7 @@ import pyworkflow.utils as pwutils
 import pwem
 from pyworkflow import TOMO
 
-from nnInteractive.constants import *
+from nninteractive.constants import *
 
 __version__ = "3.0.0"  # plugin version
 _logo = "icon.png"
@@ -40,7 +40,7 @@ class Plugin(pwem.Plugin):
     _homeVar = NNINTERACTIVE_HOME
     _pathVars = [NNINTERACTIVE_HOME]
     _supportedVersions = [V2_7_1]
-    _url = "https://github.com/scipion-em/scipion-em-nnInteractive"
+    _url = "https://github.com/scipion-em/scipion-em-nninteractive"
     _processingField = [TOMO]
 
     @classmethod
@@ -85,7 +85,7 @@ class Plugin(pwem.Plugin):
         # Install pytorch (local inference + server,needs an NVIDIA GPU)
         installationCmd += f'pip3 install torch torchvision --index-url {DEFAULT_TORCH_INDEX} &&'
 
-        # Install nnInteractive
+        # Install nninteractive
         installationCmd += f'pip install {NNINTERACTIVE} &&'
 
         # Flag installation finished
@@ -103,7 +103,7 @@ class Plugin(pwem.Plugin):
 
     @classmethod
     def runNnInteractive(cls, protocol, program, args, cwd=None, numberOfMpi=1, useGpu: bool = True):
-        """ Run nnInteractive command from a given protocol. """
+        """ Run nninteractive command from a given protocol. """
         cmd = cls.getCondaActivationCmd() + " "
         cmd += cls.getNnInteractiveEnvActivation()
         cmd += f" && CUDA_VISIBLE_DEVICES=%(GPU)s {program} " if useGpu else f" && {program} "
