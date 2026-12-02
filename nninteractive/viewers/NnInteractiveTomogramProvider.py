@@ -23,18 +23,26 @@
 # *  e-mail address 'scipion@cnb.csic.es'
 # *
 # **************************************************************************
+import os
+
 from tomo.viewers.views_tkinter_tree import TomogramsTreeProvider
 
 
 class NnInteractiveTomogramProvider(TomogramsTreeProvider):
 
-    def __init__(self, tomoList, path ):
-        super().__init__(tomoList, path)
+    def __init__(self, tomoList, path, mode=None):
+        super().__init__(tomoList, path, mode)
+
+    def getColumns(self):
+        return [('TomoId', 200), ("Mask", 250), ('Status', 150)]
+
+    def getMaskPath(self, tomo):
+        return os.path.join(self._path, f'{tomo.getTsId()}_mask.mrc')
 
     def getObjectInfo(self, tomo):
-        tomogramName = removeBaseExt(tomo.getFileName())
+        mask = os.path.exists(self.getMaskPath(tomo))
+        resDict = {'key': tomo.getTsId(),
+                   'values': (f'{tomo.getTsId()}_mask.mrc' if mask else '-', 'TO DO' if not mask else 'DONE'),
+                   'tags': 'done' if mask else 'pending'}
 
-    def getColumns(self,tomogram):
-        return [('TomoId', 200), ('Mask', 400)]
-
-
+        return resDict

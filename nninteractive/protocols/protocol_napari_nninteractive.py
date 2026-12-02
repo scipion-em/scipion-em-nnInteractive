@@ -24,18 +24,23 @@
 # *  e-mail address 'scipion@cnb.csic.es'
 # *
 # **************************************************************************
-
+import datetime
 from enum import Enum
 
+from nninteractive.viewers.NnInteractiveTomogramProvider import NnInteractiveTomogramProvider
 from pyworkflow.constants import BETA
 import pyworkflow.protocol.params as params
 from pyworkflow.utils import Message
 from pyworkflow.object import Integer
 from pwem.protocols import EMProtocol
 from tomo.objects import SetOfTomoMasks
+from nninteractive.viewers.views_tkinter_tree import NnInteractiveTomoDialog
+from pyworkflow.protocol import GPU_LIST
 
-class Napari_nnInteractive_output(Enum):
-    masks=SetOfTomoMasks
+
+class Napari_nnInteractive_output:
+    masks = SetOfTomoMasks
+
 
 class ProtNapari_nnInteractive(EMProtocol):
     """
@@ -47,13 +52,18 @@ class ProtNapari_nnInteractive(EMProtocol):
     _program = 'napari-nninteractive'
     _plugin = 'napari-mrc-filereader'
 
-
     # -------------------------- DEFINE param functions ----------------------
     def _defineParams(self, form):
-
-        form.addParam('inputTomograms', PointerParam, label="Input Tomograms", important=True,
+        form.addSection(label=Message.LABEL_INPUT)
+        form.addParam('inputTomograms', params.PointerParam, label="Input Tomograms", important=True,
                       pointerClass='SetOfTomograms',
                       help='Select the Tomogram to be used during segmentation.')
+
+        form.addHidden(GPU_LIST, params.StringParam,
+                       default='0',
+                       label="Choose GPU IDs",
+                       help=""
+                       )
 
     # --------------------------- INSERT step functions ------------------------------
     def _insertAllSteps(self):
@@ -62,26 +72,20 @@ class ProtNapari_nnInteractive(EMProtocol):
 
     # --------------------------- STEPS functions -----------------------------
     def launchSegmentationStep(self):
-        inTomos = self.inputTomograms.get()
+        tomoList = []
+        for tomo in self.inputTomograms.get().iterItems():
+            tomogram = tomo.clone()
+            tomoList.append(tomogram)
+
+        tomoProvider = NnInteractiveTomogramProvider(tomoList, self._getExtraPath())
+        nnInteractiveDialogCallingTime = datetime.datetime.now()
+
+        self.dlg = NnInteractiveTomoDialog(None, protocol=self, provider=tomoProvider)
 
     def createOutputStep(self):
-        # register how many times the message has been printed
-        # Now count will be an accumulated value
-        timesPrinted = Integer(self.times.get() + self.previousCount.get())
-
-        self._defineOutputs(**{outputs.count.name: timesPrinted})
-        self._defineSourceRelation(self.message, timesPrinted)
-
-
+        pass
 
     # --------------------------- INFO functions -----------------------------------
-    def _validate(self):
-        errors = []
-
-        if self.times > 20:
-            errors.append("Cannot do more than 20 times.")
-
-        return errors
 
     def _summary(self):
         """ Summarize what the protocol has done"""
