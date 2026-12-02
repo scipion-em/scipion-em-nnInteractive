@@ -25,20 +25,25 @@
 # *
 # **************************************************************************
 import datetime
+import logging
+import os
+
 from enum import Enum
 
 from nninteractive.viewers.NnInteractiveTomogramProvider import NnInteractiveTomogramProvider
 from pyworkflow.constants import BETA
 import pyworkflow.protocol.params as params
-from pyworkflow.utils import Message
+from pyworkflow.utils import Message, cyanStr
 from pyworkflow.object import Integer
 from pwem.protocols import EMProtocol
-from tomo.objects import SetOfTomoMasks
+from tomo.objects import SetOfTomoMasks, TomoMask
 from nninteractive.viewers.views_tkinter_tree import NnInteractiveTomoDialog
 from pyworkflow.protocol import GPU_LIST
+from pyworkflow.gui.dialog import askYesNo
 
+logger = logging.getLogger(__name__)
 
-class Napari_nnInteractive_output:
+class Napari_nnInteractive_output(Enum):
     masks = SetOfTomoMasks
 
 
@@ -69,6 +74,7 @@ class ProtNapari_nnInteractive(EMProtocol):
     def _insertAllSteps(self):
         # Insert processing steps
         self._insertFunctionStep(self.launchSegmentationStep, needsGPU=True, interactive=True)
+        self._insertFunctionStep(self.createOutputStep, needsGPU=False)
 
     # --------------------------- STEPS functions -----------------------------
     def launchSegmentationStep(self):
@@ -82,8 +88,34 @@ class ProtNapari_nnInteractive(EMProtocol):
 
         self.dlg = NnInteractiveTomoDialog(None, protocol=self, provider=tomoProvider)
 
+        # Open dialog to request confirmation to create output
+        import tkinter as tk
+        frame = tk.Frame()
+        if askYesNo(Message.TITLE_SAVE_OUTPUT, Message.LABEL_SAVE_OUTPUT, frame):
+            self.createOutputStep()
+
     def createOutputStep(self):
-        pass
+        logger.info(cyanStr(f' Creating the masks...'))
+        inTomos = self.inputTomograms.get()
+        outMasks = SetOfTomoMasks.create(self._getPath(), template='tomomasks%s.sqlite')
+        outMasks.copyInfo(inTomos)
+
+        for tomo in inTomos:
+            maskPath = self._getExtraPath(f'{tomo.getTsId()}_mask.mrc')
+            if not os.path.exists(maskPath):
+                continue
+            mask = TomoMask()
+            mask.copyInfo(tomo)
+            mask.setLocation(maskPath)
+            mask.setMRCSamplingRate()
+            outMasks.append(mask)
+
+
+        if outMasks.getSize() == 0:
+            raise Exception('None of the generated masks could be matched to the input tomograms.')
+
+        self._defineOutputs(**{self._possibleOutputs.masks.name: outMasks})
+        self._defineSourceRelation(self.inputTomograms, outMasks)
 
     # --------------------------- INFO functions -----------------------------------
 
