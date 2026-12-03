@@ -7,7 +7,7 @@ name = "scipion-em-nninteractive"
 dynamic = ["version", "dependencies"]
 description = "Scipion plugin for nninteractive"
 authors = [
-    {name = "you", email = "you@yourinstitution.email"}
+     {name = "Scipion Team", email = "scipion@cnb.csic.es"}
 ]
 requires-python = ">=3.8"
 readme = "README.rst"
@@ -31,7 +31,7 @@ version = {attr = "nninteractive.__version__"}
 dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.package-data]
-"nninteractive" = ["protocols.conf", "icon.png"]
+"nninteractive" = ["protocols.conf", "icon.png", "scripts/*.py"]
 
 [project.entry-points."pyworkflow.plugin"]
 nninteractive = "nninteractive"

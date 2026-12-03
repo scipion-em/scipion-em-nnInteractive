@@ -112,7 +112,7 @@ class ProtNapari_nnInteractive(EMProtocol):
 
 
         if outMasks.getSize() == 0:
-            raise Exception('None of the generated masks could be matched to the input tomograms.')
+            raise Exception('No masks generated.')
 
         self._defineOutputs(**{self._possibleOutputs.masks.name: outMasks})
         self._defineSourceRelation(self.inputTomograms, outMasks)
@@ -123,7 +123,7 @@ class ProtNapari_nnInteractive(EMProtocol):
         """ Summarize what the protocol has done"""
         summary = []
 
-        if self.outputMasks:
+        if self.outMasks:
             nMasks = self.outputMasks.getSize()
             nTomos = self.inputTomograms.get().getSize()
             summary.append(f"{nMasks} of {nTomos} tomograms segmented with nnInteractive.")
