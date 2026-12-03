@@ -55,7 +55,7 @@ class ProtNapari_nnInteractive(EMProtocol):
     _possibleOutputs = Napari_nnInteractive_output
     _devStatus = BETA
     _program = 'napari-nninteractive'
-    _plugin = 'napari-mrc-filereader'
+
 
     # -------------------------- DEFINE param functions ----------------------
     def _defineParams(self, form):
@@ -84,7 +84,7 @@ class ProtNapari_nnInteractive(EMProtocol):
             tomoList.append(tomogram)
 
         tomoProvider = NnInteractiveTomogramProvider(tomoList, self._getExtraPath())
-        nnInteractiveDialogCallingTime = datetime.datetime.now()
+        # nnInteractiveDialogCallingTime = datetime.datetime.now()
 
         self.dlg = NnInteractiveTomoDialog(None, protocol=self, provider=tomoProvider)
 
@@ -123,17 +123,22 @@ class ProtNapari_nnInteractive(EMProtocol):
         """ Summarize what the protocol has done"""
         summary = []
 
-        if self.isFinished():
-            summary.append(f"This protocol has printed *{self.message}* {self.times} times.")
+        if self.outputMasks:
+            nMasks = self.outputMasks.getSize()
+            nTomos = self.inputTomograms.get().getSize()
+            summary.append(f"{nMasks} of {nTomos} tomograms segmented with nnInteractive.")
+        else:
+            summary.append('No mask generated yet.')
+
         return summary
 
-    def _methods(self):
-        methods = []
-
-        if self.isFinished():
-            methods.append(f"{self.message} has been printed in this run {self.times} times.")
-            if self.previousCount.hasPointer():
-                methods.append("Accumulated count from previous runs were %i."
-                               " In total, %s messages has been printed."
-                               % (self.previousCount, self.count))
-        return methods
+    # def _methods(self):
+    #     methods = []
+    #
+    #     if self.isFinished():
+    #         methods.append(f"{self.message} has been printed in this run {self.times} times.")
+    #         if self.previousCount.hasPointer():
+    #             methods.append("Accumulated count from previous runs were %i."
+    #                            " In total, %s messages has been printed."
+    #                            % (self.previousCount, self.count))
+    #     return methods
