@@ -63,6 +63,9 @@ class ProtNapari_nnInteractive(EMProtocol):
         form.addParam('inputTomograms', params.PointerParam, label="Input Tomograms", important=True,
                       pointerClass='SetOfTomograms',
                       help='Select the Tomogram to be used during segmentation.')
+        form.addParam('inputMasks', params.PointerParam, label="Input Masks (opt.)", allowsNull=True,
+                      pointerClass='SetOfTomoMasks',
+                      helpl='Optionally select a mask you want to refine. ')
 
         form.addHidden(GPU_LIST, params.StringParam,
                        default='0',
@@ -106,6 +109,7 @@ class ProtNapari_nnInteractive(EMProtocol):
                 continue
             mask = TomoMask()
             mask.copyInfo(tomo)
+            mask.setVolName(tomo.getFileName())
             mask.setLocation(maskPath)
             mask.setMRCSamplingRate()
             outMasks.append(mask)
