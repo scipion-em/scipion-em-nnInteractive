@@ -57,8 +57,9 @@ How to use
 4. Close napari: the segmentation is saved automatically as a mask and the tomogram is marked DONE.
 5. Close the tomogram list to generate the output set of masks.
 
-![nnInteractive panel](nninteractive/gui_instructions.png)
-*Image from the official [napari-nninteractive](https://github.com/MIC-DKFZ/napari-nninteractive) repository, distributed under the Apache-2.0 license.*
+<img src="https://github.com/MIC-DKFZ/napari-nninteractive/raw/main/imgs/gui_instuctions.png" width="800" alt="nnInteractive panel instructions">
+
+*Image from the official [napari-nninteractive](https://github.com/MIC-DKFZ/napari-nninteractive) repository.*
 
 
 Latest plugin versions
