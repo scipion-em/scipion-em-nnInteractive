@@ -109,6 +109,7 @@ class ProtNapari_nnInteractive(EMProtocol):
                 continue
             mask = TomoMask()
             mask.copyInfo(tomo)
+            mask.setTomo(tomo.getTsId())
             mask.setVolName(tomo.getFileName())
             mask.setLocation(maskPath)
             mask.setMRCSamplingRate()
