@@ -79,7 +79,7 @@ layer named ``object 0 - existing mask``.
 4. Repeat steps 2-3 for any other object.
 
 .. image:: nninteractive/existing_mask_doc.png
-   :width: 800
+   :width: 850
    :alt: nnInteractive steps
 
 **Adding new objects**
