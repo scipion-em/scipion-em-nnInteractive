@@ -63,6 +63,45 @@ How to use
 
 *Image from the official* `napari-nninteractive <https://github.com/MIC-DKFZ/napari-nninteractive>`_ *repository.*
 
+Refining existing masks
+-----------------------
+
+Masks generated previously (for example by an earlier run of this protocol) can be
+given as optional input. When the tomogram is opened in napari the existing mask is shown on top of it as a semi-transparent
+layer named ``object 0 - existing mask``.
+
+**Editing existing objects (manually)**
+
+1. In the layer list, select ``object 0 - existing mask``.
+2. Use the **pick mode** (color picker) and click on the object you want to edit:
+   the **label** field is set to that object's value.
+3. Edit the object with the napari tools.
+4. Repeat steps 2-3 for any other object.
+
+**Adding new objects**
+
+1. In the nnInteractive panel, initialize the session on the ``tomogram`` layer.
+2. Add prompts on the new structure until the segmentation is satisfactory.
+3. Press **Next object**.
+4. Repeat steps 2-3 for each new object.
+
+**Saving**
+
+When napari is closed, the existing mask (including your manual edits) and all new
+objects are saved together in a single mask, each object with its own label.
+
+Tips
+-----
+
+- Always press **Next object** before segmenting a different structure: otherwise
+  nnInteractive treats all prompts as parts of the same object.
+- Make sure the right layer is selected before painting or erasing, so that you do
+  not modify another layer by mistake.
+- To redo an existing object from scratch with nnInteractive, first delete it from
+  ``object 0 - existing mask`` (fill bucket with label ``0``), then segment it as a
+  new object.
+- Where a new object overlaps an existing one, the new object takes precedence.
+
 Latest plugin versions
 ----------------------
 

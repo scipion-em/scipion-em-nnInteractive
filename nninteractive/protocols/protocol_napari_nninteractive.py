@@ -31,6 +31,7 @@ import os
 from enum import Enum
 
 from nninteractive.viewers.NnInteractiveTomogramProvider import NnInteractiveTomogramProvider
+from pwem.objects import Image
 from pyworkflow.constants import BETA
 import pyworkflow.protocol.params as params
 from pyworkflow.utils import Message, cyanStr
@@ -55,6 +56,10 @@ class ProtNapari_nnInteractive(EMProtocol):
     _possibleOutputs = Napari_nnInteractive_output
     _devStatus = BETA
     _program = 'napari-nninteractive'
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+
 
 
     # -------------------------- DEFINE param functions ----------------------
@@ -89,7 +94,14 @@ class ProtNapari_nnInteractive(EMProtocol):
         tomoProvider = NnInteractiveTomogramProvider(tomoList, self._getExtraPath())
         # nnInteractiveDialogCallingTime = datetime.datetime.now()
 
-        self.dlg = NnInteractiveTomoDialog(None, protocol=self, provider=tomoProvider)
+        masksDict = {}
+        if self.inputMasks.get() is not None:
+            for mask in self.inputMasks.get().iterItems():
+                key = os.path.abspath(mask.getVolName())
+                value = os.path.abspath(mask.getFileName())
+                masksDict[key] = value
+
+        self.dlg = NnInteractiveTomoDialog(None, protocol=self, provider=tomoProvider,masks=masksDict)
 
         # Open dialog to request confirmation to create output
         import tkinter as tk
@@ -109,8 +121,7 @@ class ProtNapari_nnInteractive(EMProtocol):
                 continue
             mask = TomoMask()
             mask.copyInfo(tomo)
-            mask.setTomo(tomo.getTsId())
-            mask.setVolName(tomo.getFileName())
+            mask.setVolName(tomo.getFileName()) #Set the reference tomogram file for the current tomoMask
             mask.setLocation(maskPath)
             mask.setMRCSamplingRate()
             outMasks.append(mask)

@@ -11,6 +11,7 @@ class NnInteractiveTomoDialog(ToolbarListDialog):
     def __init__(self, parent, **kwargs):
         self.provider = kwargs.get("provider", None)
         self.prot = kwargs.pop("protocol", None)
+        self.masks = kwargs.pop("masks", {})
         ToolbarListDialog.__init__(self, parent,
                                    "Tomogram List",
                                    allowsEmptySelection=False,
@@ -44,5 +45,9 @@ class NnInteractiveTomoDialog(ToolbarListDialog):
         script = join(dirname(dirname(__file__)), 'scripts', 'launch_napari.py')
         tomoPath = abspath(tomo.getFileName())
         maskPath = abspath(self.provider.getMaskPath(tomo))
-        args = f'"{tomoPath}" "{maskPath}"'
+        args = f'"{tomoPath}" "{maskPath}" '
+
+        inputMask = self.masks.get(tomoPath)
+        if inputMask:
+            args += f' --input-mask {inputMask}'
         Plugin.runNnInteractive(self.prot, program=f'python {script}', args=args, useGpu=False)
