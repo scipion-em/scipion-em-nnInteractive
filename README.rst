@@ -78,6 +78,10 @@ layer named ``object 0 - existing mask``.
 3. Edit the object with the napari tools.
 4. Repeat steps 2-3 for any other object.
 
+.. image:: existing_mask_doc.png
+   :width: 800
+   :alt: nnInteractive panel instructions
+
 **Adding new objects**
 
 1. In the nnInteractive panel, initialize the session on the ``tomogram`` layer.
