@@ -30,7 +30,7 @@ import os
 
 from enum import Enum
 
-from nninteractive.viewers.NnInteractiveTomogramProvider import NnInteractiveTomogramProvider
+from nninteractive.viewers.NnInteractiveItemProvider import NnInteractiveItemProvider
 from pwem.objects import Image
 from pyworkflow.constants import BETA
 import pyworkflow.protocol.params as params
@@ -43,6 +43,7 @@ from pyworkflow.protocol import GPU_LIST
 from pyworkflow.gui.dialog import askYesNo
 
 logger = logging.getLogger(__name__)
+
 
 class Napari_nnInteractive_output(Enum):
     masks = SetOfTomoMasks
@@ -60,17 +61,15 @@ class ProtNapari_nnInteractive(EMProtocol):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
 
-
-
     # -------------------------- DEFINE param functions ----------------------
     def _defineParams(self, form):
         form.addSection(label=Message.LABEL_INPUT)
-        form.addParam('inputTomograms', params.PointerParam, label="Input Tomograms", important=True,
-                      pointerClass='SetOfTomograms',
-                      help='Select the Tomogram to be used during segmentation.')
-        form.addParam('inputMasks', params.PointerParam, label="Input Masks (opt.)", allowsNull=True,
-                      pointerClass='SetOfTomoMasks',
-                      helpl='Optionally select a mask you want to refine. ')
+        form.addParam('inputSet', params.PointerParam, label="Input Data", important=True,
+                      pointerClass='SetOfTomograms,SetOfTomoMasks',
+                      help='You can either select the tomogram to be used during segmentation or a mask to refine.')
+        # form.addParam('inputMasks', params.PointerParam, label="Input Masks (opt.)", allowsNull=True,
+        #              pointerClass='SetOfTomoMasks',
+        #             help='Optionally select a mask you want to refine. ')
 
         form.addHidden(GPU_LIST, params.StringParam,
                        default='0',
@@ -78,30 +77,25 @@ class ProtNapari_nnInteractive(EMProtocol):
                        help=""
                        )
 
+
     # --------------------------- INSERT step functions ------------------------------
     def _insertAllSteps(self):
         # Insert processing steps
+        self._initialize()
         self._insertFunctionStep(self.launchSegmentationStep, needsGPU=True, interactive=True)
         self._insertFunctionStep(self.createOutputStep, needsGPU=False)
 
     # --------------------------- STEPS functions -----------------------------
+    def _initialize(self):
+        self.itemList = []
+        for item in self.inputSet.get().iterItems():
+            item = item.clone()
+            self.itemList.append(item)
+
     def launchSegmentationStep(self):
-        tomoList = []
-        for tomo in self.inputTomograms.get().iterItems():
-            tomogram = tomo.clone()
-            tomoList.append(tomogram)
 
-        tomoProvider = NnInteractiveTomogramProvider(tomoList, self._getExtraPath())
-        # nnInteractiveDialogCallingTime = datetime.datetime.now()
-
-        masksDict = {}
-        if self.inputMasks.get() is not None:
-            for mask in self.inputMasks.get().iterItems():
-                key = os.path.abspath(mask.getVolName())
-                value = os.path.abspath(mask.getFileName())
-                masksDict[key] = value
-
-        self.dlg = NnInteractiveTomoDialog(None, protocol=self, provider=tomoProvider,masks=masksDict)
+        provider = NnInteractiveItemProvider(self.itemList, self._getExtraPath())
+        self.dlg = NnInteractiveTomoDialog(None, protocol=self, provider=provider)
 
         # Open dialog to request confirmation to create output
         import tkinter as tk
@@ -111,27 +105,27 @@ class ProtNapari_nnInteractive(EMProtocol):
 
     def createOutputStep(self):
         logger.info(cyanStr(f' Creating the masks...'))
-        inTomos = self.inputTomograms.get()
+        inSet = self.inputSet.get()
         outMasks = SetOfTomoMasks.create(self._getPath(), template='tomomasks%s.sqlite')
-        outMasks.copyInfo(inTomos)
+        outMasks.copyInfo(inSet)
+        provider = NnInteractiveItemProvider(self.itemList, self._getExtraPath())
 
-        for tomo in inTomos:
-            maskPath = self._getExtraPath(f'{tomo.getTsId()}_mask.mrc')
+        for item in inSet:
+            maskPath = self._getExtraPath(f'{item.getTsId()}_mask.mrc')
             if not os.path.exists(maskPath):
                 continue
             mask = TomoMask()
-            mask.copyInfo(tomo)
-            mask.setVolName(tomo.getFileName()) #Set the reference tomogram file for the current tomoMask
+            mask.copyInfo(item)
+            mask.setVolName(provider.getTomoPath(item))  # Set the reference tomogram file for the current tomoMask
             mask.setLocation(maskPath)
-            mask.setMRCSamplingRate()
+            mask.setSamplingRate(item.getSamplingRate())
             outMasks.append(mask)
-
 
         if outMasks.getSize() == 0:
             raise Exception('No masks generated.')
 
         self._defineOutputs(**{self._possibleOutputs.masks.name: outMasks})
-        self._defineSourceRelation(self.inputTomograms, outMasks)
+        self._defineSourceRelation(self.inputSet, outMasks)
 
     # --------------------------- INFO functions -----------------------------------
 
@@ -139,22 +133,21 @@ class ProtNapari_nnInteractive(EMProtocol):
         """ Summarize what the protocol has done"""
         summary = []
 
-        if self.outMasks:
-            nMasks = self.outputMasks.getSize()
-            nTomos = self.inputTomograms.get().getSize()
-            summary.append(f"{nMasks} of {nTomos} tomograms segmented with nnInteractive.")
+        if self.masks:
+            nMasks = self.masks.getSize()
+            nInput = self.inputSet.get().getSize()
+            summary.append(f"{nMasks} masks of {nInput} input segmented with nnInteractive.")
         else:
             summary.append('No mask generated yet.')
 
         return summary
 
-    # def _methods(self):
-    #     methods = []
-    #
-    #     if self.isFinished():
-    #         methods.append(f"{self.message} has been printed in this run {self.times} times.")
-    #         if self.previousCount.hasPointer():
-    #             methods.append("Accumulated count from previous runs were %i."
-    #                            " In total, %s messages has been printed."
-    #                            % (self.previousCount, self.count))
-    #     return methods
+    def _validate(self):
+        errors = []
+        inputSet = self.inputSet.get()
+        if isinstance(inputSet, SetOfTomoMasks):
+            for mask in inputSet.iterItems():
+                if not os.path.exists(mask.getVolName()):
+                    errors.append(f"Tomogram not found for mask {mask.getFileName()}: "
+                                  f"{mask.getVolName()}")
+        return errors

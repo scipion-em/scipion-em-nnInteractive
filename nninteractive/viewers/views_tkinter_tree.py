@@ -11,9 +11,9 @@ class NnInteractiveTomoDialog(ToolbarListDialog):
     def __init__(self, parent, **kwargs):
         self.provider = kwargs.get("provider", None)
         self.prot = kwargs.pop("protocol", None)
-        self.masks = kwargs.pop("masks", {})
+       # self.masks = kwargs.pop("masks", {})
         ToolbarListDialog.__init__(self, parent,
-                                   "Tomogram List",
+                                   "Input List",
                                    allowsEmptySelection=False,
                                    itemDoubleClick=self.doubleClickOnTomogram,
                                    allowSelect=False,
@@ -29,25 +29,19 @@ class NnInteractiveTomoDialog(ToolbarListDialog):
 
     def doubleClickOnTomogram(self, e=None):
         self.tomo = e
-        self.proc = threading.Thread(target=self.launchNapari_nnInteractiveTomo, args=(self.tomo,))
+        self.proc = threading.Thread(target=self.launchNapari_nnInteractive, args=(self.tomo,))
         self.proc.start()
         self.after(1000, self.refresh_gui)
 
 
-    # def launchNapari_nnInteractiveTomo(self, tomo):
-    #     print("\n==> Running napari-nninteractive Particle Annotator:")
-    #     tomoName = abspath(tomo.getFileName())
-    #     args = f'"{tomoName}" --plugin napari-mrcfile-reader -w napari-nninteractive'
-    #     Plugin.runNnInteractive(self.prot, program='napari',args=args)
-
-    def launchNapari_nnInteractiveTomo(self, tomo):
+    def launchNapari_nnInteractive(self, item):
         print("\n==> Running napari with nnInteractive:")
         script = join(dirname(dirname(__file__)), 'scripts', 'launch_napari.py')
-        tomoPath = abspath(tomo.getFileName())
-        maskPath = abspath(self.provider.getMaskPath(tomo))
+        tomoPath = self.provider.getTomoPath(item)
+        maskPath = abspath(self.provider.getMaskPath(item))
         args = f'"{tomoPath}" "{maskPath}" '
 
-        inputMask = self.masks.get(tomoPath)
+        inputMask = self.provider.getInputMaskPath(item)
         if inputMask:
             args += f' --input-mask {inputMask}'
         Plugin.runNnInteractive(self.prot, program=f'python {script}', args=args, useGpu=False)
