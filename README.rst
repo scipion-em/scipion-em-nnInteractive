@@ -67,7 +67,7 @@ Refining existing masks
 -----------------------
 
 Masks generated previously (for example by an earlier run of this protocol) can be
-given as optional input. When the tomogram is opened in napari the existing mask is shown on top of it as a semi-transparent
+given as input. When the mask is opened in napari it is shown on top of its tomogram as a semi-transparent
 layer named ``object 0 - existing mask``.
 
 **Editing existing objects (manually)**
